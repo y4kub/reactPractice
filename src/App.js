@@ -1,11 +1,14 @@
 import "./App.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 function App() {
+  // useEffect(() => {
+  //   fetch("http://localhost:4000/notes")
+  //     .then((res) => res.json())
+  //     .then((data) => setNotes(data));
+  // }, []);
+
   const [title, setTitle] = useState("");
-  const [notes, setNotes] = useState([
-    { id: 1, title: "Note1" },
-    { id: 2, title: "Note 2" },
-  ]);
+  const [notes, setNotes] = useState([]);
   const [nextId, setNextId] = useState(3); // Initialize the counter
   const [editMode, setEditMode] = useState(false);
   const [isEditable, setIseditable] = useState("");
@@ -17,9 +20,46 @@ function App() {
     if (title.trim() === "") {
       return alert("Please add your text");
     }
+    editMode ? updateHandler() : createHandler();
+  };
+  const createHandler = () => {
     const createNote = { id: nextId, title: title };
+    // fetch("http://localhost:4000/notes", {
+    //   method: "POST",
+    //   body: JSON.stringify(createNote),
+    //   headers: { "Content-type": "application/json" },
+    // });
     setNotes([...notes, createNote]);
     setNextId((prevId) => prevId + 1);
+    setTitle("");
+  };
+  // const updateHandler = () => {
+  //   //console.log("update handler called");
+  //   const updateStudentList = students.map((item) => {
+  //     if (item.id === isEditable.id) {
+  //       return { ...item, name: studentInfo };
+  //     }
+  //     return item;
+  //   });
+  //   setStudents(updateStudentList);
+  //   setIseditable(null);
+  //   setEditMode(false);
+  //   setStudentInfo("");
+  // };
+  const editHandler = (note) => {
+    setEditMode(true);
+    setIseditable(note);
+    setTitle(note.title);
+  };
+  const updateHandler = (noteId) => {
+    const updatedNotes = notes.map((item) => {
+      if (item.id === isEditable.id) {
+        return { ...item, title: title };
+      }
+      return item;
+    });
+    setNotes(updatedNotes);
+    setEditMode(false);
     setTitle("");
   };
   const removeNotesHandler = (noteId) => {
@@ -30,7 +70,7 @@ function App() {
     <div className="App">
       <form onSubmit={submitHandler}>
         <input type="text" value={title} onChange={changleTitleHandler} />
-        <button type="submit">Add</button>
+        <button type="submit">{editMode ? "Update Note" : "Add Note"}</button>
       </form>
       <div className="noteList">
         <h2>To-do List</h2>
@@ -42,7 +82,7 @@ function App() {
                   {note.id}
                   {note.title}
                 </span>
-                <button>Edit</button>
+                <button onClick={() => editHandler(note)}>Edit</button>
                 <button onClick={() => removeNotesHandler(note.id)}>
                   Delete
                 </button>
